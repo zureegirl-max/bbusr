@@ -1,0 +1,21 @@
+student_id,khmer_name,english_name,gender,date_of_birth,major,city,gpa,phone_number
+BBU-2024-001,សុខ តារា,Sok Dara,M,2003-05-14,Information Technology,Phnom Penh,3.65,012-334-455
+BBU-2024-002,ពេជ្រ វល័ក្ខ,Pich Vorleak,F,2003-11-20,Computer Science,Kandal,3.88,098-776-655
+BBU-2024-003,ជា វិបុល,Chea Vibol,M,2002-08-09,Information Technology,Battambang,3.15,089-112-233
+BBU-2024-004,ហេង ពិសិដ្ឋ,Heng Piseth,M,2003-01-30,Software Engineering,Siem Reap,3.72,015-889-900
+BBU-2024-005,ចាន់ រតនា,Chan Rathana,F,2004-03-18,Information Technology,Kampong Cham,3.45,077-445-566
+BBU-2024-006,គីម សុវណ្ណ,Kim Sovann,M,2002-12-05,Network Engineering,Phnom Penh,2.90,093-221-144
+BBU-2024-007,លីម មុនីរ័ត្ន,Lim Moniroth,F,2003-07-22,Computer Science,Takeo,3.92,085-667-788
+BBU-2024-008,ម៉េង វិចិត្រ,Meng Vichet,M,2003-09-11,Software Engineering,Kampot,3.30,016-554-433
+BBU-2024-009,សេង ស្រីពៅ,Seng Sreypov,F,2004-02-14,Information Technology,Prey Veng,3.58,096-332-211
+BBU-2024-010,ទេព សម្បត្តិ,Tep Sambath,M,2002-10-27,Computer Science,Phnom Penh,3.40,012-998-877
+BBU-2024-011,វ៉ន ចិន្តា,Vorn Chenda,F,2003-06-19,Information Technology,Kandal,3.75,097-887-766
+BBU-2024-012,យីម វាសនា,Yim Veasna,M,2002-04-08,Network Engineering,Siem Reap,3.05,070-556-677
+BBU-2024-013,រស់ ធារ៉ា,Ros Theara,F,2004-01-15,Software Engineering,Battambang,3.82,017-223-344
+BBU-2024-014,កែវ ឧត្តម,Keo Oudom,M,2003-10-03,Information Technology,Phnom Penh,3.20,086-443-322
+BBU-2024-015,ឈន គន្ធា,Chhorn Kunthea,F,2003-12-25,Computer Science,Kampong Speu,3.68,092-114-455
+BBU-2024-016,អ៊ុក បញ្ញា,Ouk Panha,M,2002-09-17,Information Technology,Phnom Penh,3.50,078-990-011
+BBU-2024-017,ប្រាក់ សិរី,Prak Serey,M,2004-05-02,Software Engineering,Svay Rieng,3.42,088-665-544
+BBU-2024-018,មាស សោភា,Meas Sophea,F,2003-08-30,Information Technology,Takeo,3.60,011-778-899
+BBU-2024-019,សាន ចំរើន,San Chamroeun,M,2002-06-12,Network Engineering,Kandal,2.98,069-445-566
+BBU-2024-020,ង៉ែត រស្មី,Nget Reaksmey,F,2003-04-21,Computer Science,Phnom Penh,3.85,095-223-311
