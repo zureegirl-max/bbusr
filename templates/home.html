@@ -1,0 +1,423 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}ផ្ទាំងគ្រប់គ្រង 2027 | BBU Student Nexus{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 20px;
+    }
+
+    /* Hero Spotlight Tile */
+    .tile-hero {
+        grid-column: span 8;
+        position: relative;
+        min-height: 380px;
+        border-radius: 28px;
+        overflow: hidden;
+        background: #0b1120;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 36px;
+        box-shadow: 0 20px 45px -15px rgba(11, 17, 32, 0.45);
+    }
+
+    .hero-bg-layer {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transform: scale(1.06);
+        transition: opacity 0.9s ease, transform 5s ease;
+    }
+
+    .hero-bg-layer.active {
+        opacity: 0.42;
+        transform: scale(1);
+    }
+
+    .hero-mesh {
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 85% 20%, rgba(13, 148, 136, 0.55), transparent 45%),
+            linear-gradient(125deg, rgba(9, 13, 22, 0.94) 15%, rgba(15, 23, 42, 0.72) 100%);
+        z-index: 1;
+    }
+
+    .hero-inner {
+        position: relative;
+        z-index: 2;
+        max-width: 600px;
+    }
+
+    .badge-2027 {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(20, 184, 166, 0.18);
+        border: 1px solid rgba(45, 212, 191, 0.35);
+        color: #5eead4;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        margin-bottom: 18px;
+    }
+
+    .tile-hero h1 {
+        font-size: clamp(24px, 3vw, 35px);
+        font-weight: 800;
+        line-height: 1.38;
+        margin-bottom: 14px;
+    }
+
+    .tile-hero h1 span {
+        background: linear-gradient(90deg, #5eead4, #fbbf24);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .tile-hero p {
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 26px;
+    }
+
+    .btn-teal-glow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, #14b8a6, #0d9488);
+        color: #ffffff;
+        padding: 12px 22px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 13.5px;
+        box-shadow: 0 10px 24px rgba(13, 148, 136, 0.4);
+        transition: all 0.22s ease;
+    }
+
+    .btn-teal-glow:hover {
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(13, 148, 136, 0.52);
+    }
+
+    .btn-glass-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        padding: 12px 20px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 13.5px;
+        transition: 0.2s;
+    }
+
+    .btn-glass-light:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .hero-bottom-bar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .slide-pills {
+        display: flex;
+        gap: 8px;
+    }
+
+    .slide-pill-btn {
+        width: 28px;
+        height: 6px;
+        border-radius: 999px;
+        border: none;
+        background: rgba(255, 255, 255, 0.28);
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .slide-pill-btn.active {
+        width: 46px;
+        background: #2dd4bf;
+    }
+
+    /* Right Counter Bento Tile */
+    .tile-counter {
+        grid-column: span 4;
+        border-radius: 28px;
+        padding: 32px;
+        background: linear-gradient(160deg, #0d9488 0%, #0f172a 100%);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tile-counter::after {
+        content: "";
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%);
+        top: -50px;
+        right: -50px;
+    }
+
+    .counter-big {
+        font-size: clamp(44px, 5vw, 62px);
+        font-weight: 800;
+        line-height: 1;
+        margin: 14px 0 8px;
+        letter-spacing: -1px;
+    }
+
+    /* Action Tiles Row */
+    .tile-action {
+        grid-column: span 4;
+        padding: 26px;
+        transition: transform 0.25s ease, border-color 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .tile-action:hover {
+        transform: translateY(-4px);
+        border-color: var(--brand-teal);
+    }
+
+    .tile-icon-wrap {
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+    }
+
+    .tile-banner-wide {
+        grid-column: span 12;
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        background: linear-gradient(90deg, rgba(13, 148, 136, 0.1) 0%, rgba(245, 158, 11, 0.08) 100%);
+    }
+
+    @media (max-width: 991.98px) {
+        .tile-hero,
+        .tile-counter {
+            grid-column: span 12;
+        }
+        .tile-action {
+            grid-column: span 12;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bento-grid">
+    <!-- Tile 1: 2027 Hero Spotlight -->
+    <section class="tile-hero">
+        <div class="hero-bg-layer active" style="background-image: url('{% static 'images/university1.jpg' %}');"></div>
+        <div class="hero-bg-layer" style="background-image: url('{% static 'images/university2.jpg' %}');"></div>
+        <div class="hero-bg-layer" style="background-image: url('{% static 'images/university3.jpg' %}');"></div>
+        <div class="hero-mesh"></div>
+
+        <div class="hero-inner">
+            <div class="badge-2027">
+                <i class="fa-solid fa-sparkles"></i>
+                ACADEMIC VISION 2027 • SMART CAMPUS
+            </div>
+
+            <h1>
+                ប្រព័ន្ធគ្រប់គ្រងនិស្សិត<br>
+                <span>ជំនាន់ថ្មីឆ្នាំ ២០២៧</span>
+            </h1>
+
+            <p>
+                គ្រប់គ្រងទិន្នន័យនិស្សិត ស្វែងរកព័ត៌មានសិក្សា និងចុះឈ្មោះនិស្សិតថ្មីប្រកបដោយភាពឆ្លាតវៃ
+                ល្បឿនលឿន និងសុវត្ថិភាពខ្ពស់សម្រាប់សាកលវិទ្យាល័យ បៀលប្រាយ។
+            </p>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'student_list' %}" class="btn-teal-glow">
+                    <i class="fa-solid fa-table-list"></i>
+                    បើកបញ្ជីនិស្សិតទាំងអស់
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="{% url 'student_register' %}" class="btn-glass-light">
+                    <i class="fa-solid fa-user-plus"></i>
+                    ចុះឈ្មោះនិស្សិតថ្មី
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-bottom-bar">
+            <div class="slide-pills">
+                <button type="button" class="slide-pill-btn active" onclick="setHeroSlide(0)" aria-label="Slide 1"></button>
+                <button type="button" class="slide-pill-btn" onclick="setHeroSlide(1)" aria-label="Slide 2"></button>
+                <button type="button" class="slide-pill-btn" onclick="setHeroSlide(2)" aria-label="Slide 3"></button>
+            </div>
+            <span class="small text-white-50 font-mono-2027">BBU CAMPUS GALLERY</span>
+        </div>
+    </section>
+
+    <!-- Tile 2: Total Students Live Metric -->
+    <aside class="tile-counter">
+        <div class="d-flex justify-content-between align-items-center position-relative z-1">
+            <span class="badge rounded-pill px-3 py-2" style="background: rgba(255,255,255,0.14);">
+                <i class="fa-solid fa-database me-1 text-warning"></i> LIVE RECORDS
+            </span>
+            <i class="fa-solid fa-chart-line fs-4 text-white-50"></i>
+        </div>
+
+        <div class="position-relative z-1 my-3">
+            <div class="small text-white-50 fw-semibold">ចំនួននិស្សិតសរុបក្នុងប្រព័ន្ធ</div>
+            <div class="counter-big font-mono-2027">{{ total_students|intcomma|default:0 }}</div>
+            <div class="small text-white-50">Registered Students • Academic Year 2027</div>
+        </div>
+
+        <div class="position-relative z-1 pt-3 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center">
+            <span class="small fw-semibold text-warning">
+                <i class="fa-solid fa-circle-check me-1"></i> Synced & Ready
+            </span>
+            <a href="{% url 'student_list' %}" class="text-white small fw-bold">
+                ពិនិត្យមើល <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Tile 3: Quick Directory -->
+    <div class="bento-card tile-action">
+        <div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="tile-icon-wrap" style="background: rgba(13, 148, 136, 0.14); color: #0d9488;">
+                    <i class="fa-solid fa-address-card"></i>
+                </div>
+                <span class="badge rounded-pill" style="background: var(--bg-subtle); color: var(--text-secondary);">DIRECTORY</span>
+            </div>
+            <h5 class="fw-bold mb-2">បញ្ជីព័ត៌មាននិស្សិត</h5>
+            <p class="small mb-0" style="color: var(--text-muted);">
+                ស្វែងរកតាមឈ្មោះ អត្តលេខ ជំនាញ និងពិនិត្យលទ្ធផល GPA របស់និស្សិតទាំងអស់។
+            </p>
+        </div>
+        <div class="mt-4 pt-3 border-top" style="border-color: var(--border-glass) !important;">
+            <a href="{% url 'student_list' %}" class="fw-bold small d-inline-flex align-items-center gap-2" style="color: var(--brand-teal);">
+                ចូលទៅកាន់បញ្ជីនិស្សិត <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tile 4: New Enrollment -->
+    <div class="bento-card tile-action">
+        <div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="tile-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: #d97706;">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <span class="badge rounded-pill" style="background: rgba(245, 158, 11, 0.15); color: #d97706;">ENROLL 2027</span>
+            </div>
+            <h5 class="fw-bold mb-2">ចុះឈ្មោះនិស្សិតថ្មី</h5>
+            <p class="small mb-0" style="color: var(--text-muted);">
+                បញ្ចូលប្រវត្តិរូប ជំនាញសិក្សា ខេត្ត/រាជធានី និងពិន្ទុ GPA ចូលក្នុងប្រព័ន្ធភ្លាមៗ។
+            </p>
+        </div>
+        <div class="mt-4 pt-3 border-top" style="border-color: var(--border-glass) !important;">
+            <a href="{% url 'student_register' %}" class="fw-bold small d-inline-flex align-items-center gap-2" style="color: #d97706;">
+                បើកទម្រង់ចុះឈ្មោះ <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tile 5: University Hub -->
+    <div class="bento-card tile-action">
+        <div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="tile-icon-wrap" style="background: rgba(99, 102, 241, 0.14); color: #6366f1;">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <span class="badge rounded-pill" style="background: var(--bg-subtle); color: var(--text-secondary);">BBU PORTAL</span>
+            </div>
+            <h5 class="fw-bold mb-2">សាកលវិទ្យាល័យ បៀលប្រាយ</h5>
+            <p class="small mb-0" style="color: var(--text-muted);">
+                ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យសិក្សា សម្រាប់មហាវិទ្យាល័យវិទ្យាសាស្ត្រ និងបច្ចេកវិទ្យា។
+            </p>
+        </div>
+        <div class="mt-4 pt-3 border-top" style="border-color: var(--border-glass) !important;">
+            <span class="small fw-semibold" style="color: var(--text-muted);">
+                <i class="fa-solid fa-shield-halved me-1 text-success"></i> Authenticated Session
+            </span>
+        </div>
+    </div>
+
+    <!-- Tile 6: Wide Quick Action Bar -->
+    <div class="bento-card tile-banner-wide">
+        <div class="d-flex align-items-center gap-3">
+            <div class="tile-icon-wrap" style="background: var(--brand-teal); color: #fff;">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold mb-1">ចាប់ផ្តើមគ្រប់គ្រងទិន្នន័យនិស្សិតឆ្នាំសិក្សា ២០២៧</h6>
+                <p class="small mb-0" style="color: var(--text-muted);">
+                    អ្នកអាចបន្ថែមនិស្សិតថ្មី ឬត្រួតពិនិត្យបញ្ជីឈ្មោះនិស្សិតបានភ្លាមៗដោយចុចប៊ូតុងខាងស្តាំ។
+                </p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'student_register' %}" class="btn btn-sm px-4 py-2 rounded-3 fw-bold text-white" style="background: var(--brand-teal);">
+                <i class="fa-solid fa-plus me-1"></i> បន្ថែមនិស្សិតថ្មី
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const layers = document.querySelectorAll(".hero-bg-layer");
+        const pills = document.querySelectorAll(".slide-pill-btn");
+        if (!layers.length) return;
+
+        let idx = 0;
+        function setHeroSlide(n) {
+            layers.forEach(l => l.classList.remove("active"));
+            pills.forEach(p => p.classList.remove("active"));
+            idx = (n + layers.length) % layers.length;
+            layers[idx].classList.add("active");
+            if (pills[idx]) pills[idx].classList.add("active");
+        }
+
+        window.setHeroSlide = setHeroSlide;
+        setInterval(() => setHeroSlide(idx + 1), 4200);
+    });
+</script>
+{% endblock %}

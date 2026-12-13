@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}បញ្ជីនិស្សិត 2027 | BBU Student Nexus{% endblock %}
+
+{% block extra_css %}
+<style>
+    .directory-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .count-pill {
+        background: var(--brand-teal-soft);
+        color: var(--brand-teal);
+        border: 1px solid rgba(13, 148, 136, 0.25);
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .filter-bar {
+        padding: 18px 22px;
+        margin-bottom: 20px;
+    }
+
+    .nexus-table {
+        width: 100%;
+        min-width: 1120px;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: var(--text-primary);
+    }
+
+    .nexus-table thead th {
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 15px 14px;
+        border-bottom: 1px solid var(--border-glass);
+        white-space: nowrap;
+    }
+
+    .nexus-table tbody td {
+        padding: 14px;
+        border-bottom: 1px solid var(--border-glass);
+        font-size: 13.5px;
+        vertical-align: middle;
+    }
+
+    .nexus-table tbody tr {
+        transition: background-color 0.18s ease;
+    }
+
+    .nexus-table tbody tr:hover {
+        background: rgba(13, 148, 136, 0.06);
+    }
+
+    .id-tag {
+        padding: 5px 10px;
+        border-radius: 9px;
+        background: var(--bg-subtle);
+        color: var(--brand-teal);
+        font-weight: 700;
+        font-size: 12px;
+        display: inline-block;
+    }
+
+    .major-tag {
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(99, 102, 241, 0.12);
+        color: #6366f1;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .gender-tag {
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .gender-m { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+    .gender-f { background: rgba(236, 72, 153, 0.14); color: #db2777; }
+    .gender-o { background: var(--bg-subtle); color: var(--text-muted); }
+
+    .gpa-pill {
+        padding: 5px 10px;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 12.5px;
+        display: inline-block;
+        min-width: 48px;
+        text-align: center;
+    }
+
+    .gpa-a { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+    .gpa-b { background: rgba(13, 148, 136, 0.15); color: #0d9488; }
+    .gpa-c { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+
+    .pagination .page-link {
+        background: var(--bg-solid);
+        border: 1px solid var(--border-glass);
+        color: var(--text-primary);
+        border-radius: 10px;
+        margin: 0 2px;
+        font-size: 13px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--brand-teal);
+        border-color: var(--brand-teal);
+        color: #ffffff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="directory-header">
+    <div>
+        <h3 class="fw-bold mb-1">បញ្ជីព័ត៌មាននិស្សិត (Directory 2027)</h3>
+        <p class="small mb-0" style="color: var(--text-muted);">
+            គ្រប់គ្រង និងស្វែងរកព័ត៌មាននិស្សិត BBU ទាំងអស់ក្នុងប្រព័ន្ធ
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="count-pill">
+            <i class="fa-solid fa-users me-1"></i>
+            សរុប៖ {{ total_students|default:students.paginator.count|intcomma }} នាក់
+        </span>
+
+        <a href="{% url 'student_register' %}" class="btn btn-sm px-3 py-2 rounded-3 fw-bold text-white" style="background: var(--brand-teal);">
+            <i class="fa-solid fa-user-plus me-1"></i> ចុះឈ្មោះនិស្សិតថ្មី
+        </a>
+    </div>
+</div>
+
+<!-- Toolbar: Instant Search + Per Page -->
+<div class="bento-card filter-bar">
+    <div class="row g-3 align-items-center">
+        <div class="col-lg-5">
+            <div class="position-relative">
+                <i class="fa-solid fa-magnifying-glass position-absolute top-50 translate-middle-y ms-3" style="color: var(--text-muted);"></i>
+                <input type="text"
+                       id="quickTableSearch"
+                       class="form-control form-control-sm ps-5 py-2 rounded-3"
+                       style="background: var(--bg-solid); color: var(--text-primary); border: 1px solid var(--border-glass);"
+                       placeholder="ស្វែងរករហ័សលើទំព័រនេះ (ឈ្មោះ, ID, ជំនាញ, ខេត្ត)...">
+            </div>
+        </div>
+
+        <div class="col-lg-4 small" style="color: var(--text-muted);">
+            បង្ហាញ <strong style="color: var(--text-primary);">{{ students.start_index|intcomma }}</strong> -
+            <strong style="color: var(--text-primary);">{{ students.end_index|intcomma }}</strong>
+            នៃ <strong style="color: var(--text-primary);">{{ total_students|default:students.paginator.count|intcomma }}</strong> នាក់
+            (ទំព័រ {{ students.number }}/{{ paginator.num_pages }})
+        </div>
+
+        <div class="col-lg-3">
+            <form method="get" class="d-flex justify-content-lg-end align-items-center gap-2">
+                <label for="perPageSelect" class="small text-nowrap mb-0" style="color: var(--text-muted);">ចំនួនជួរ៖</label>
+                <select id="perPageSelect"
+                        name="per_page"
+                        class="form-select form-select-sm rounded-3"
+                        style="width: 105px; background: var(--bg-solid); color: var(--text-primary); border: 1px solid var(--border-glass);"
+                        onchange="this.form.submit()">
+                    <option value="25" {% if per_page == 25 %}selected{% endif %}>25 នាក់</option>
+                    <option value="50" {% if per_page == 50 %}selected{% endif %}>50 នាក់</option>
+                    <option value="100" {% if per_page == 100 %}selected{% endif %}>100 នាក់</option>
+                    <option value="200" {% if per_page == 200 %}selected{% endif %}>200 នាក់</option>
+                </select>
+                <input type="hidden" name="page" value="1">
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="bento-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="nexus-table" id="studentsTable">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 60px;">#</th>
+                    <th>អត្តលេខ</th>
+                    <th>ឈ្មោះខ្មែរ</th>
+                    <th>ឈ្មោះឡាតាំង</th>
+                    <th class="text-center">ភេទ</th>
+                    <th>ថ្ងៃខែឆ្នាំកំណើត</th>
+                    <th>ជំនាញ</th>
+                    <th>រាជធានី/ខេត្ត</th>
+                    <th class="text-center">GPA</th>
+                    <th>លេខទូរស័ព្ទ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td class="text-center font-mono-2027" style="color: var(--text-muted);">
+                        {{ students.start_index|add:forloop.counter0|intcomma }}
+                    </td>
+                    <td>
+                        <span class="id-tag font-mono-2027">{{ student.student_id }}</span>
+                    </td>
+                    <td class="fw-bold">{{ student.khmer_name }}</td>
+                    <td style="color: var(--text-secondary);">{{ student.english_name }}</td>
+                    <td class="text-center">
+                        {% if student.gender == 'M' or student.gender == 'Male' or student.gender == 'ប្រុស' %}
+                            <span class="gender-tag gender-m"><i class="fa-solid fa-mars me-1"></i>ប្រុស</span>
+                        {% elif student.gender == 'F' or student.gender == 'Female' or student.gender == 'ស្រី' %}
+                            <span class="gender-tag gender-f"><i class="fa-solid fa-venus me-1"></i>ស្រី</span>
+                        {% else %}
+                            <span class="gender-tag gender-o">{{ student.gender|default:"-" }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="small font-mono-2027" style="color: var(--text-secondary);">
+                        {{ student.date_of_birth|date:"d-m-Y"|default:student.date_of_birth|default:"-" }}
+                    </td>
+                    <td>
+                        <span class="major-tag">{{ student.major|default:"-" }}</span>
+                    </td>
+                    <td style="color: var(--text-secondary);">
+                        <i class="fa-solid fa-location-dot me-1" style="color: var(--brand-teal);"></i>
+                        {{ student.city|default:"-" }}
+                    </td>
+                    <td class="text-center">
+                        {% if student.gpa >= 3.5 %}
+                            <span class="gpa-pill gpa-a font-mono-2027">{{ student.gpa }}</span>
+                        {% elif student.gpa >= 3.0 %}
+                            <span class="gpa-pill gpa-b font-mono-2027">{{ student.gpa }}</span>
+                        {% else %}
+                            <span class="gpa-pill gpa-c font-mono-2027">{{ student.gpa }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="small font-mono-2027" style="color: var(--text-secondary);">
+                        {{ student.phone_number|default:"-" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center py-5">
+                        <div class="py-4">
+                            <i class="fa-solid fa-folder-open fs-1 mb-3" style="color: var(--brand-teal);"></i>
+                            <h5 class="fw-bold">មិនទាន់មានទិន្នន័យនិស្សិតនៅឡើយទេ</h5>
+                            <p class="small" style="color: var(--text-muted);">ចុចប៊ូតុងខាងក្រោមដើម្បីចុះឈ្មោះនិស្សិតដំបូង។</p>
+                            <a href="{% url 'student_register' %}" class="btn btn-sm px-4 py-2 rounded-3 fw-bold text-white" style="background: var(--brand-teal);">
+                                <i class="fa-solid fa-user-plus me-1"></i> ចុះឈ្មោះនិស្សិតថ្មី
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if paginator.num_pages > 1 %}
+    <div class="p-3 px-4 border-top d-flex flex-column flex-xl-row justify-content-between align-items-center gap-3" style="border-color: var(--border-glass) !important;">
+        <div class="small" style="color: var(--text-muted);">
+            ទំព័រ <strong>{{ students.number|intcomma }}</strong> នៃ <strong>{{ paginator.num_pages|intcomma }}</strong>
+        </div>
+
+        <nav aria-label="Student pagination">
+            <ul class="pagination pagination-sm mb-0 flex-wrap">
+                {% if students.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1&per_page={{ per_page }}"><i class="fa-solid fa-angles-left"></i></a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ students.previous_page_number }}&per_page={{ per_page }}">មុន</a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in page_range %}
+                    {% if page_num == paginator.ELLIPSIS or page_num == '…' %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% elif page_num == students.number %}
+                        <li class="page-item active"><span class="page-link fw-bold">{{ page_num|intcomma }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_num }}&per_page={{ per_page }}">{{ page_num|intcomma }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if students.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ students.next_page_number }}&per_page={{ per_page }}">បន្ទាប់</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ paginator.num_pages }}&per_page={{ per_page }}"><i class="fa-solid fa-angles-right"></i></a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <form method="get" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="per_page" value="{{ per_page }}">
+            <label for="jumpPage" class="small text-nowrap mb-0" style="color: var(--text-muted);">ទៅទំព័រ៖</label>
+            <input type="number"
+                   id="jumpPage"
+                   name="page"
+                   min="1"
+                   max="{{ paginator.num_pages }}"
+                   value="{{ students.number }}"
+                   class="form-control form-control-sm text-center rounded-3"
+                   style="width: 72px; background: var(--bg-solid); color: var(--text-primary); border: 1px solid var(--border-glass);"
+                   required>
+            <button type="submit" class="btn btn-sm rounded-3 text-white" style="background: var(--brand-teal);">
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("quickTableSearch");
+        const rows = document.querySelectorAll("#studentsTable tbody tr");
+        if (!searchInput) return;
+
+        searchInput.addEventListener("input", function () {
+            const q = this.value.toLowerCase().trim();
+            rows.forEach(row => {
+                if (row.cells.length < 2) return;
+                const match = row.textContent.toLowerCase().includes(q);
+                row.style.display = match ? "" : "none";
+            });
+        });
+    });
+</script>
+{% endblock %}

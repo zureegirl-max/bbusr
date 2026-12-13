@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+
+{% block title %}ចុះឈ្មោះនិស្សិតថ្មី 2027 | BBU Student Nexus{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-layout {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .form-bento {
+        padding: 32px;
+    }
+
+    .step-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--brand-teal-soft);
+        color: var(--brand-teal);
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .nexus-input, .nexus-select {
+        background: var(--bg-solid);
+        color: var(--text-primary);
+        border: 1.5px solid var(--border-glass);
+        border-radius: 13px;
+        padding: 11px 14px;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    .nexus-input:focus, .nexus-select:focus {
+        background: var(--bg-solid);
+        color: var(--text-primary);
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+    }
+
+    /* Live Student Digital Pass Preview */
+    .digital-pass {
+        position: sticky;
+        top: 96px;
+        border-radius: 26px;
+        padding: 28px;
+        background: linear-gradient(155deg, #0b1120 0%, #0f766e 100%);
+        color: #ffffff;
+        box-shadow: 0 22px 45px -15px rgba(11, 17, 32, 0.45);
+        overflow: hidden;
+    }
+
+    .pass-chip {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.2);
+        color: #fbbf24;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .pass-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 13px;
+    }
+
+    .pass-row:last-child {
+        border-bottom: none;
+    }
+
+    @media (max-width: 991.98px) {
+        .register-layout {
+            grid-template-columns: 1fr;
+        }
+        .digital-pass {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">ចុះឈ្មោះនិស្សិតថ្មី (2027 Intake)</h3>
+        <p class="small mb-0" style="color: var(--text-muted);">
+            បំពេញព័ត៌មានខាងក្រោមដើម្បីរក្សាទុកចូលទៅក្នុង <code>data/students.csv</code>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'student_list' %}" class="btn btn-sm px-3 py-2 rounded-3 fw-semibold" style="background: var(--bg-solid); border: 1px solid var(--border-glass); color: var(--text-primary);">
+            <i class="fa-solid fa-users me-1" style="color: var(--brand-teal);"></i> មើលបញ្ជីនិស្សិត
+        </a>
+    </div>
+</div>
+
+{% if submitted_student %}
+<div class="alert border-0 rounded-4 shadow-sm d-flex align-items-center gap-3 mb-4 text-white" style="background: linear-gradient(135deg, #059669, #0d9488);">
+    <i class="fa-solid fa-circle-check fs-4"></i>
+    <div>
+        <div class="fw-bold">បានរក្សាទុកនិស្សិតថ្មីជោគជ័យ!</div>
+        <div class="small opacity-90">
+            <strong>{{ submitted_student.student_id }}</strong> — {{ submitted_student.name_kh }} ({{ submitted_student.name_en }}) |
+            ជំនាញ៖ {{ submitted_student.major }} | GPA: {{ submitted_student.gpa }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="register-layout">
+    <!-- Left Form -->
+    <div class="bento-card form-bento">
+        <form method="post" id="studentRegisterForm">
+            {% csrf_token %}
+
+            <div class="step-pill">
+                <i class="fa-solid fa-id-badge"></i> ផ្នែកទី ១ • អត្តសញ្ញាណនិស្សិត
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">អត្តលេខ (Student ID) <span class="text-danger">*</span></label>
+                    <input type="text" name="student_id" id="inId" class="form-control nexus-input font-mono-2027" placeholder="BBU202701" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">ឈ្មោះខ្មែរ (name_kh) <span class="text-danger">*</span></label>
+                    <input type="text" name="name_kh" id="inKh" class="form-control nexus-input" placeholder="សុខ សំណាង" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">ឈ្មោះឡាតាំង (name_en) <span class="text-danger">*</span></label>
+                    <input type="text" name="name_en" id="inEn" class="form-control nexus-input" placeholder="Sok Samnang" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">ភេទ (gender) <span class="text-danger">*</span></label>
+                    <select name="gender" id="inGender" class="form-select nexus-select" required>
+                        <option value="Male">Male (ប្រុស)</option>
+                        <option value="Female">Female (ស្រី)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">ថ្ងៃខែឆ្នាំកំណើត <span class="text-danger">*</span></label>
+                    <input type="date" name="date_of_birth" class="form-control nexus-input" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">លេខទូរស័ព្ទ (phone) <span class="text-danger">*</span></label>
+                    <input type="text" name="phone" class="form-control nexus-input font-mono-2027" placeholder="012 345 678" required>
+                </div>
+            </div>
+
+            <div class="step-pill">
+                <i class="fa-solid fa-graduation-cap"></i> ផ្នែកទី ២ • ការសិក្សា និងទីលំនៅ
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label small fw-bold" for="majorSelect">ជំនាញសិក្សា (major) <span class="text-danger">*</span></label>
+                    <select id="majorSelect" name="major" class="form-select nexus-select" required>
+                        <option value="" selected disabled hidden>-- ជ្រើសរើសជំនាញ --</option>
+                        <option value="Computer Science">Computer Science (វិទ្យាសាស្ត្រកុំព្យូទ័រ)</option>
+                        <option value="Information Technology">Information Technology (បច្ចេកវិទ្យាព័ត៌មាន)</option>
+                        <option value="Software Engineering">Software Engineering (វិស្វកម្មសូហ្វវែរ)</option>
+                        <option value="Accounting">Accounting (គណនេយ្យ)</option>
+                        <option value="Finance and Banking">Finance and Banking (ហិរញ្ញវត្ថុ និងធនាគារ)</option>
+                        <option value="Management">Management (គ្រប់គ្រង)</option>
+                        <option value="Marketing">Marketing (ទីផ្សារ)</option>
+                        <option value="English Language">English Language (ភាសាអង់គ្លេស)</option>
+                        <option value="Law">Law (នីតិសាស្ត្រ)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">រាជធានី/ខេត្ត (province) <span class="text-danger">*</span></label>
+                    <input type="text" name="province" id="inProvince" class="form-control nexus-input" placeholder="Phnom Penh" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">GPA (0.00 - 4.00) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" min="0" max="4" name="gpa" id="inGpa" class="form-control nexus-input font-mono-2027" placeholder="3.75" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-4 border-top" style="border-color: var(--border-glass) !important;">
+                <button type="reset" class="btn px-4 py-2 rounded-3 fw-semibold" style="background: var(--bg-subtle); color: var(--text-primary);">
+                    <i class="fa-solid fa-rotate-left me-1"></i> សម្អាត
+                </button>
+                <button type="submit" class="btn px-4 py-2 rounded-3 fw-bold text-white" style="background: linear-gradient(135deg, #0d9488, #0f766e);">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> រក្សាទុកទិន្នន័យ
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Right Live Preview Card -->
+    <div class="digital-pass">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="pass-chip">2027 STUDENT PASS PREVIEW</span>
+            <i class="fa-solid fa-qrcode fs-4 text-white-50"></i>
+        </div>
+
+        <h4 class="fw-bold mb-1" id="prevKh">ឈ្មោះនិស្សិតជាភាសាខ្មែរ</h4>
+        <div class="small text-white-50 mb-4" id="prevEn">STUDENT FULL NAME</div>
+
+        <div class="p-3 rounded-4 mb-3" style="background: rgba(255,255,255,0.08);">
+            <div class="pass-row">
+                <span class="text-white-50">Student ID</span>
+                <strong class="font-mono-2027 text-warning" id="prevId">BBU-2027</strong>
+            </div>
+            <div class="pass-row">
+                <span class="text-white-50">ជំនាញ (Major)</span>
+                <strong id="prevMajor">—</strong>
+            </div>
+            <div class="pass-row">
+                <span class="text-white-50">រាជធានី/ខេត្ត</span>
+                <strong id="prevProv">—</strong>
+            </div>
+            <div class="pass-row">
+                <span class="text-white-50">GPA</span>
+                <strong class="font-mono-2027" style="color: #5eead4;" id="prevGpa">0.00</strong>
+            </div>
+        </div>
+
+        <div class="small text-white-50">
+            <i class="fa-solid fa-circle-info me-1 text-warning"></i>
+            កាតបង្ហាញជាមុននេះនឹងផ្លាស់ប្តូរដោយស្វ័យប្រវត្តិតាមអ្វីដែលអ្នកវាយបញ្ចូល។
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const bind = (inputId, targetId, fallback) => {
+            const el = document.getElementById(inputId);
+            const target = document.getElementById(targetId);
+            if (!el || !target) return;
+            el.addEventListener("input", () => {
+                target.textContent = el.value.trim() || fallback;
+            });
+            el.addEventListener("change", () => {
+                target.textContent = el.value.trim() || fallback;
+            });
+        };
+
+        bind("inId", "prevId", "BBU-2027");
+        bind("inKh", "prevKh", "ឈ្មោះនិស្សិតជាភាសាខ្មែរ");
+        bind("inEn", "prevEn", "STUDENT FULL NAME");
+        bind("majorSelect", "prevMajor", "—");
+        bind("inProvince", "prevProv", "—");
+        bind("inGpa", "prevGpa", "0.00");
+    });
+</script>
+{% endblock %}

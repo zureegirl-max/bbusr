@@ -1,0 +1,9 @@
+
+*.csv
+__pycache__/
+staticfiles/
+
+db.sqlite3
+*.sqlite3-journal
+data/students.csv
+*.csv
