@@ -108,3 +108,47 @@ def student_register(request):
     return render(request, "student/register.html", {
         "submitted_student": submitted_student,
     })
+
+
+def user_login(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, f"ស្វាគមន៍ {user.username}! បានចូលប្រើប្រព័ន្ធជោគជ័យ។")
+            next_url = request.GET.get("next") or "home"
+            return redirect(next_url)
+        messages.error(request, "ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។")
+    else:
+        form = AuthenticationForm(request)
+
+    return render(request, "registration/login.html", {"form": form})
+
+
+def user_signup(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"បង្កើតគណនី {user.username} រួចរាល់!")
+            return redirect("home")
+        messages.error(request, "សូមពិនិត្យព័ត៌មានដែលបានបញ្ចូលម្តងទៀត។")
+    else:
+        form = UserCreationForm()
+
+    return render(request, "registration/signup.html", {"form": form})
+
+
+@require_POST
+def user_logout(request):
+    logout(request)
+    messages.info(request, "អ្នកបានចាកចេញពីប្រព័ន្ធ (Signed out)។")
+    return redirect("login")
