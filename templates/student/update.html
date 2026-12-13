@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កែប្រែព័ត៌មាននិស្សិត - {{ student.student_id }}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 32px 16px;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: #f8fafc;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-save {
+      background: #10b981;
+      color: #06281e;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      background: #334155;
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>កែប្រែព័ត៌មាននិស្សិត ({{ student.student_id }})</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>អត្តលេខ (Student ID)</label>
+        <input type="text" name="student_id" value="{{ student.student_id }}" required />
+      </div>
+      <div class="field">
+        <label>ឈ្មោះខ្មែរ</label>
+        <input type="text" name="name_kh" value="{{ student.name_kh }}" required />
+      </div>
+      <div class="field">
+        <label>ឈ្មោះឡាតាំង</label>
+        <input type="text" name="name_en" value="{{ student.name_en }}" required />
+      </div>
+      <div class="field">
+        <label>ភេទ</label>
+        <select name="gender">
+          <option value="ប្រុស" {% if student.gender == "ប្រុស" or student.gender == "M" %}selected{% endif %}>ប្រុស</option>
+          <option value="ស្រី" {% if student.gender == "ស្រី" or student.gender == "F" %}selected{% endif %}>ស្រី</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ថ្ងៃខែឆ្នាំកំណើត</label>
+        <input type="text" name="date_of_birth" value="{{ student.date_of_birth }}" />
+      </div>
+      <div class="field">
+        <label>ជំនាញ</label>
+        <input type="text" name="major" value="{{ student.major }}" />
+      </div>
+      <div class="field">
+        <label>រាជធានី/ខេត្ត</label>
+        <input type="text" name="province" value="{{ student.province }}" />
+      </div>
+      <div class="field">
+        <label>GPA</label>
+        <input type="number" step="0.01" min="0" max="4" name="gpa" value="{{ student.gpa }}" />
+      </div>
+      <div class="field">
+        <label>លេខទូរស័ព្ទ</label>
+        <input type="text" name="phone" value="{{ student.phone }}" />
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-save">រក្សាទុកការកែប្រែ</button>
+        <a href="{% url 'student_list' %}" class="btn-cancel">ត្រឡប់ក្រោយ</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

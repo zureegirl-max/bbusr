@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .models import Student
@@ -49,21 +49,6 @@ def student_list(request):
             | Q(province__icontains=q)
         )
 
-    students_data = [
-        {
-            "student_id": s.student_id,
-            "khmer_name": s.name_kh,
-            "english_name": s.name_en,
-            "gender": s.gender,
-            "date_of_birth": s.date_of_birth,
-            "major": s.major,
-            "city": s.province,
-            "gpa": float(s.gpa) if s.gpa is not None else 0.0,
-            "phone_number": s.phone,
-        }
-        for s in qs
-    ]
-
     try:
         per_page = int(request.GET.get("per_page", 25))
     except ValueError:
@@ -71,7 +56,7 @@ def student_list(request):
     if per_page not in (25, 50, 100, 200):
         per_page = 25
 
-    paginator = Paginator(students_data, per_page)
+    paginator = Paginator(qs, per_page)
     page_number = request.GET.get("page", 1)
     students_page = paginator.get_page(page_number)
 
@@ -108,6 +93,41 @@ def student_register(request):
     return render(request, "student/register.html", {
         "submitted_student": submitted_student,
     })
+
+
+@login_required
+def student_update(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+
+    if request.method == "POST":
+        student.student_id = request.POST.get("student_id", student.student_id).strip()
+        student.name_kh = request.POST.get("name_kh", student.name_kh).strip()
+        student.name_en = request.POST.get("name_en", student.name_en).strip()
+        student.gender = request.POST.get("gender", student.gender).strip()
+        student.date_of_birth = request.POST.get("date_of_birth", student.date_of_birth).strip()
+        student.major = request.POST.get("major", student.major).strip()
+        student.province = request.POST.get("province", student.province).strip()
+        gpa_raw = request.POST.get("gpa", "").strip()
+        if gpa_raw != "":
+            student.gpa = gpa_raw
+        student.phone = request.POST.get("phone", student.phone).strip()
+        student.save()
+        messages.success(request, f"បានកែប្រែព័ត៌មាននិស្សិត {student.student_id} រួចរាល់។")
+        return redirect("student_list")
+
+    return render(request, "student/update.html", {
+        "student": student,
+    })
+
+
+@login_required
+@require_POST
+def student_delete(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+    student_code = student.student_id
+    student.delete()
+    messages.success(request, f"បានលុបនិស្សិត {student_code} ចេញពីប្រព័ន្ធរួចរាល់។")
+    return redirect("student_list")
 
 
 def user_login(request):
